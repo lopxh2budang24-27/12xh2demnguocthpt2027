@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đếm Ngược Kỳ Thi Tốt Nghiệp THPT 2027</title>
+  <!-- Tải font chữ Be Vietnam Pro từ Google Fonts để hiển thị tiếng Việt sắc nét và hiện đại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       THIẾT LẬP CƠ BẢN & BIẾN MÀU XANH DA TRỜI NHẠT (PASTEL SKY BLUE)
+       ========================================================================== */
+    :root {
+      --bg-gradient-start: #ffffff;
+      --bg-gradient-end: #ebf7ff;       /* Nền xanh da trời pastel cực nhạt */
+      --border-card: #d5ecfc;           /* Viền khung nhẹ nhàng */
+      --badge-bg: #dcf1ff;              /* Nền nhãn nhỏ phía trên */
+      --badge-text: #0284c7;            /* Chữ nhãn xanh dương đậm vừa phải */
+      --title-color: #0f172a;           /* Màu tiêu đề chính (xanh đen) */
+      --subtitle-color: #475569;        /* Màu dòng phụ đề */
+      --number-color: #0ea5e9;          /* Màu số đếm ngược (xanh da trời tươi sáng) */
+      --label-color: #64748b;           /* Màu chữ NGÀY, GIỜ, PHÚT, GIÂY */
+      --box-shadow: 0 12px 32px -4px rgba(14, 165, 233, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: transparent; /* Để dễ dàng nhúng vào mọi nền trang web */
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      margin: 0;
+      padding: 6px; /* Khoảng cách vừa đủ để không bị cắt viền bóng đổ trong iframe */
+    }
+
+    /* ==========================================================================
+       KHUNG CHỨA CHÍNH (CONTAINER)
+       ========================================================================== */
+    .countdown-wrapper {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+      border: 1.5px solid var(--border-card);
+      border-radius: 26px;
+      padding: 36px 20px;
+      text-align: center;
+      box-shadow: var(--box-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Nhãn nhỏ phía trên cùng: ĐẾM NGƯỢC KỲ THI */
+    .countdown-badge {
+      display: inline-block;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      margin-bottom: 14px;
+    }
+
+    /* Dòng hiển thị lịch ngày hiện tại (dd/mm/yyyy) */
+    .current-date-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      color: var(--badge-text);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Tiêu đề chính: TỐT NGHIỆP THPT 2027 */
+    .countdown-title {
+      color: var(--title-color);
+      font-size: clamp(20px, 4.5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    /* Dòng phụ đề */
+    .countdown-subtitle {
+      color: var(--subtitle-color);
+      font-size: clamp(13px, 2.5vw, 16px);
+      font-weight: 500;
+      margin-bottom: 26px;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       LƯỚI CÁC Ô THỜI GIAN (4 Ô LUÔN NẰM TRÊN 1 HÀNG NGANG KỂ CẢ TRÊN ĐIỆN THOẠI)
+       ========================================================================== */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 600px;
+      margin: 0 auto 24px auto;
+    }
+
+    .time-box {
+      background-color: #ffffff;
+      border: 1px solid #e0f2fe;
+      border-radius: 20px;
+      aspect-ratio: 1 / 0.95;
+      min-height: 76px;
+      max-height: 124px;
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .time-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.16);
+    }
+
+    .time-value {
+      color: var(--number-color);
+      font-size: clamp(22px, 5.5vw, 40px);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums; /* Giữ độ rộng số cố định không bị giật khi nhảy giây */
+      margin-bottom: 5px;
+    }
+
+    .time-label {
+      color: var(--label-color);
+      font-size: clamp(9.5px, 2.2vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Dòng thông điệp chân trang */
+    .countdown-footer {
+      color: var(--subtitle-color);
+      font-size: clamp(12.5px, 2.5vw, 14.5px);
+      font-weight: 500;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    /* Khung hiển thị câu châm ngôn học tập mỗi ngày */
+    .daily-quote-box {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      background-color: rgba(255, 255, 255, 0.82);
+      border: 1px dashed #bae6fd;
+      border-radius: 14px;
+      color: #0369a1;
+      font-size: clamp(12px, 2.4vw, 14px);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.05);
+    }
+
+    /* Tối ưu hiển thị trên màn hình điện thoại nhỏ (giữ 4 ô 1 hàng giống hệt ảnh 1) */
+    @media (max-width: 480px) {
+      body {
+        padding: 4px;
+      }
+      .countdown-wrapper {
+        padding: 24px 12px;
+        border-radius: 20px;
+      }
+      .countdown-badge {
+        font-size: 10px;
+        padding: 5px 14px;
+        margin-bottom: 12px;
+      }
+      .countdown-subtitle {
+        margin-bottom: 20px;
+      }
+      .countdown-grid {
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .time-box {
+        border-radius: 14px;
+        padding: 10px 2px;
+        min-height: 70px;
+      }
+      .daily-quote-box {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="countdown-wrapper">
+    <!-- Lịch ngày hiện tại theo thời gian thực -->
+    <div class="current-date-bar">
+      <span>📅 Hôm nay:</span>
+      <span id="current-date">--/--/----</span>
+    </div>
+
+    <!-- Nhãn trên -->
+    <div class="countdown-badge">ĐẾM NGƯỢC KỲ THI</div>
+
+    <!-- Tiêu đề & Phụ đề -->
+    <h1 class="countdown-title">TỐT NGHIỆP THPT 2027</h1>
+    <p class="countdown-subtitle">12XH2 cùng nhau cố gắng chinh phục mục tiêu của mình nhé!</p>
+
+    <!-- Các ô đếm ngược -->
+    <div class="countdown-grid">
+      <div class="time-box">
+        <span class="time-value" id="cd-days">000</span>
+        <span class="time-label">NGÀY</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="cd-hours">00</span>
+        <span class="time-label">GIỜ</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="cd-minutes">00</span>
+        <span class="time-label">PHÚT</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="cd-seconds">00</span>
+        <span class="time-label">GIÂY</span>
+      </div>
+    </div>
+
+    <!-- Lời nhắn truyền cảm hứng -->
+    <p class="countdown-footer">
+      Mỗi ngày hôm nay là một bước gần hơn tới mục tiêu ✨
+    </p>
+
+    <!-- Châm ngôn học tập & động lực của người nổi tiếng (kèm tên tác giả) thay đổi mỗi khi vào/tải lại web -->
+    <div class="daily-quote-box" id="daily-quote">
+      “Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.” — Ngạn ngữ Gruzia
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DANH SÁCH CHÂM NGÔN HỌC TẬP & TRUYỀN CẢM HỨNG CỦA NGƯỜI NỔI TIẾNG (KÈM TÊN TÁC GIẢ)
+     * Tự động đổi ngẫu nhiên mỗi khi vào hoặc tải lại trang web
+     */
+    const STUDY_QUOTES = [
+      "“Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.” — Ngạn ngữ Gruzia",
+      "“Rễ của sự học thì đắng, nhưng quả của nó thì ngọt ngào.” — Aristotle",
+      "“Thiên tài chỉ có 1% là cảm hứng và 99% là mồ hôi.” — Thomas Edison",
+      "“Giáo dục là vũ khí mạnh nhất mà bạn có thể dùng để thay đổi thế giới.” — Nelson Mandela",
+      "“Học, học nữa, học mãi.” — V.I. Lenin",
+      "“Hãy sống như thể bạn sẽ chết vào ngày mai. Hãy học như thể bạn sẽ sống mãi mãi.” — Mahatma Gandhi",
+      "“Đừng xấu hổ khi không biết, chỉ xấu hổ khi không học.” — Ngạn ngữ Nga",
+      "“Tương lai thuộc về những ai tin tưởng vào vẻ đẹp của ước mơ.” — Eleanor Roosevelt",
+      "“Thành công không phải là chìa khóa mở cửa hạnh phúc. Hạnh phúc mới là chìa khóa dẫn tới thành công.” — Albert Schweitzer",
+      "“Không có áp lực, không có kim cương.” — Thomas Carlyle",
+      "“Tri thức là sức mạnh.” — Francis Bacon",
+      "“Kỷ luật là cây cầu nối giữa mục tiêu và thành tựu.” — Jim Rohn",
+      "“Mọi thứ đều có vẻ bất khả thi cho đến khi nó được hoàn thành.” — Nelson Mandela",
+      "“Đầu tư vào tri thức luôn mang lại lợi nhuận cao nhất.” — Benjamin Franklin",
+      "“Người duy nhất không bao giờ mắc sai lầm là người không bao giờ làm gì cả.” — Albert Einstein",
+      "“Hãy hướng về phía mặt trời, bóng tối sẽ ngả về phía sau bạn.” — Walt Whitman",
+      "“Đừng đếm những gì bạn đã mất, hãy quý trọng những gì bạn đang có và lên kế hoạch cho những gì sẽ đạt được.” — Khuyết danh",
+      "“Sự khác biệt giữa người thành công và người thất bại không phải là sức mạnh hay hiểu biết, mà là ở ý chí.” — Vince Lombardi",
+      "“Hành trình vạn dặm bắt đầu từ một bước chân.” — Lão Tử",
+      "“Nếu bạn không chịu cố gắng, một năm sau bạn vẫn sẽ ở nguyên vị trí cũ, chỉ là già thêm một tuổi.” — Khuyết danh",
+      "“Không gì là không thể với một người luôn biết cố gắng.” — Alexander Đại Đế",
+      "“Đọc sách hay cũng giống như trò chuyện với các bộ óc tuyệt vời nhất của những thế kỷ đã trôi qua.” — René Descartes",
+      "“Thất bại đơn giản chỉ là cơ hội để bắt đầu lại mọi thứ một cách thông minh hơn.” — Henry Ford",
+      "“Hãy tin rằng bạn có thể, và bạn đã đi được nửa chặng đường rồi.” — Theodore Roosevelt",
+      "“Đừng chờ đợi cơ hội, hãy tự tạo ra nó.” — George Bernard Shaw",
+      "“Học vấn có những chùm rễ đắng cay nhưng hoa quả lại ngọt ngào.” — Aristotle",
+      "“Người bi quan phàn nàn về cơn gió; người lạc quan mong đợi gió đổi chiều; người thực tế điều chỉnh lại cánh buồm.” — William Arthur Ward",
+      "“Chỉ có một cách để tránh bị chỉ trích: không làm gì cả, không nói gì cả và không là gì cả.” — Aristotle",
+      "“Thời gian của bạn có hạn, đừng lãng phí nó để sống cuộc đời của người khác.” — Steve Jobs",
+      "“Nỗ lực hôm nay là món quà tuyệt vời nhất bạn dành cho chính mình ở tương lai.” — Khuyết danh"
+    ];
+
+    /**
+     * Chọn ngẫu nhiên 1 câu châm ngôn mỗi lần tải trang (tránh trùng lặp với lần tải trước đó)
+     */
+    function setRandomQuote() {
+      const quoteEl = document.getElementById("daily-quote");
+      if (!quoteEl || STUDY_QUOTES.length === 0) return;
+
+      let randomIndex = Math.floor(Math.random() * STUDY_QUOTES.length);
+      try {
+        const lastIndex = sessionStorage.getItem("last_quote_index");
+        if (STUDY_QUOTES.length > 1 && lastIndex !== null && Number(lastIndex) === randomIndex) {
+          randomIndex = (randomIndex + 1) % STUDY_QUOTES.length;
+        }
+        sessionStorage.setItem("last_quote_index", String(randomIndex));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn sessionStorage trong chế độ nhúng
+      }
+
+      quoteEl.textContent = STUDY_QUOTES[randomIndex];
+    }
+
+    /**
+     * CẤU HÌNH NGÀY THI MỤC TIÊU
+     * Mặc định đặt vào 07:30 sáng ngày 11/06/2027 (Mùa thi THPT 2027)
+     * Bạn có thể thay đổi ngày/giờ bên dưới theo đúng lịch chính thức của Bộ GD&ĐT.
+     */
+    const TARGET_EXAM_DATE = new Date("2027-06-11T07:30:00+07:00").getTime();
+
+    function updateCountdown() {
+      try {
+        const nowObj = new Date();
+        const now = nowObj.getTime();
+        const distance = TARGET_EXAM_DATE - now;
+
+        // Cập nhật ngày hiện tại theo định dạng dd/mm/yyyy
+        const currentDateEl = document.getElementById("current-date");
+        if (currentDateEl) {
+          const day = String(nowObj.getDate()).padStart(2, "0");
+          const month = String(nowObj.getMonth() + 1).padStart(2, "0");
+          const year = nowObj.getFullYear();
+          currentDateEl.textContent = `${day}/${month}/${year}`;
+        }
+
+        const daysEl = document.getElementById("cd-days");
+        const hoursEl = document.getElementById("cd-hours");
+        const minutesEl = document.getElementById("cd-minutes");
+        const secondsEl = document.getElementById("cd-seconds");
+
+        if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+        // Nếu đã đến hoặc qua ngày thi, hiển thị 00
+        if (distance <= 0) {
+          daysEl.textContent = "00";
+          hoursEl.textContent = "00";
+          minutesEl.textContent = "00";
+          secondsEl.textContent = "00";
+          return;
+        }
+
+        // Tính toán ngày, giờ, phút, giây còn lại
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        // Định dạng số có số 0 đứng trước (ví dụ: 03, 09)
+        daysEl.textContent = days < 10 ? "0" + days : days;
+        hoursEl.textContent = String(hours).padStart(2, "0");
+        minutesEl.textContent = String(minutes).padStart(2, "0");
+        secondsEl.textContent = String(seconds).padStart(2, "0");
+      } catch (error) {
+        console.error("Lỗi cập nhật bộ đếm ngược:", error);
+      }
+    }
+
+    // Hiển thị câu châm ngôn ngẫu nhiên ngay khi vào/tải lại trang
+    setRandomQuote();
+
+    // Chạy bộ đếm ngược ngay lập tức và cập nhật mỗi 1 giây (1000ms)
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+
+</body>
+</html>
